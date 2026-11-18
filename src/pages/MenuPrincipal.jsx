@@ -1,4 +1,4 @@
-function MenuPrincipal({ onMonitoramento, onHistorico, onDetalhes,  onAlertas, segurancaAtiva }) {
+function MenuPrincipal({ onMonitoramento, onHistorico, onDetalhes,  onAlertas, onNotificacoes, segurancaAtiva, quantidadeNaoLidas }) {
   return (
     <main className="home-page">
 
@@ -24,7 +24,10 @@ function MenuPrincipal({ onMonitoramento, onHistorico, onDetalhes,  onAlertas, s
 
           <div>
             <h3>Sistema de segurança</h3>
-            <p>Todos os dispositivos estão protegidos.</p>
+            <p>{segurancaAtiva
+              ? "Câmeras e sensores de movimento estão ativados."
+              : "Câmeras e sensores de movimento estão desativados."}
+            </p>
           </div>
         </div>
 
@@ -53,11 +56,22 @@ function MenuPrincipal({ onMonitoramento, onHistorico, onDetalhes,  onAlertas, s
           <small>Gerenciar dispositivos</small>
         </button>
 
-        <button className="menu-item">
-          <span>🔔</span>
-          <strong>Notificações</strong>
-          <small>Ver alertas</small>
-        </button>
+      <button
+        className="menu-item"
+        onClick={onNotificacoes}
+       >
+       <span className="notificacao-icone-menu" >
+        🔔
+
+        {quantidadeNaoLidas > 0 && (
+          <span className="notificacao-badge">
+            {quantidadeNaoLidas > 99 ? "99+" : quantidadeNaoLidas}
+          </span>
+        )}
+       </span>
+       <strong>Notificações</strong>
+       <small>Ver alertas</small>
+      </button>
 
         <button className="menu-item" 
         onClick={onHistorico}>

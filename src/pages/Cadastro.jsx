@@ -1,5 +1,6 @@
 import { useState } from "react";
 import logo from "../assets/logo.png";
+import { usuarioService } from "../services/usuarioService";
 
 function Cadastro({ onLogin }) {
   const [nome, setNome] = useState("");
@@ -7,56 +8,58 @@ function Cadastro({ onLogin }) {
   const [telefone, setTelefone] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErro("");
 
-    if (senha !== confirmarSenha) {
-      alert("As senhas não coincidem.");
+    if (
+      !nome.trim() ||
+      !email.trim() ||
+      !telefone.trim() ||
+      !senha ||
+      !confirmarSenha
+    ) {
+      setErro("Preencha todos os campos.");
       return;
     }
 
+    if (senha !== confirmarSenha) {
+      setErro("As senhas não coincidem.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
     try {
-      const resposta = await fetch("http://localhost:8080/usuarios", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          nome: nome,
-          email: email,
-          senha: senha,
-        }),
+      await usuarioService.cadastrar({
+        nome: nome.trim(),
+        email: email.trim(),
+        telefone: telefone.trim(),
+        senha,
       });
 
-      if (!resposta.ok) {
-        if (resposta.status === 409) {
-          throw new Error("EMAIL_EXISTENTE");
-        }
-
-        throw new Error("Erro ao criar a conta.");
-      }
-
-      const usuario = await resposta.json();
-
-      console.log("Usuário cadastrado:", usuario);
       alert("Conta criada com sucesso!");
 
-    } catch (erro) {
-      console.error(erro);
-
-      if (erro.message === "EMAIL_EXISTENTE") {
-        alert("Este e-mail já está cadastrado.");
+      onLogin();
+    } catch (error) {
+      if (error.response?.status === 409) {
+        setErro("Este e-mail já está cadastrado.");
       } else {
-        alert("Não foi possível criar a conta.");
+        setErro(
+          "Não foi possível criar a conta. Verifique a conexão com o servidor."
+        );
       }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <main className="login-page">
       <section className="login-card">
-
         <div className="login-logo">
           <img
             src={logo}
@@ -73,7 +76,6 @@ function Cadastro({ onLogin }) {
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
-
           <div className="form-group">
             <label htmlFor="name">Nome completo</label>
 
@@ -83,6 +85,8 @@ function Cadastro({ onLogin }) {
               placeholder="Digite seu nome"
               value={nome}
               onChange={(e) => setNome(e.target.value)}
+              autoComplete="name"
+              required
             />
           </div>
 
@@ -95,6 +99,8 @@ function Cadastro({ onLogin }) {
               placeholder="Digite seu e-mail"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
             />
           </div>
 
@@ -107,6 +113,8 @@ function Cadastro({ onLogin }) {
               placeholder="Digite seu telefone"
               value={telefone}
               onChange={(e) => setTelefone(e.target.value)}
+              autoComplete="tel"
+              required
             />
           </div>
 
@@ -119,6 +127,8 @@ function Cadastro({ onLogin }) {
               placeholder="Digite sua senha"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
+              autoComplete="new-password"
+              required
             />
           </div>
 
@@ -133,13 +143,24 @@ function Cadastro({ onLogin }) {
               placeholder="Confirme sua senha"
               value={confirmarSenha}
               onChange={(e) => setConfirmarSenha(e.target.value)}
+              autoComplete="new-password"
+              required
             />
           </div>
 
-          <button type="submit" className="login-button">
-            Criar conta
-          </button>
+          {erro && (
+            <p role="alert" className="login-error">
+              {erro}
+            </p>
+          )}
 
+          <button
+            type="submit"
+            className="login-button"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Criando conta..." : "Criar conta"}
+          </button>
         </form>
 
         <div className="register-link">
@@ -149,7 +170,6 @@ function Cadastro({ onLogin }) {
             Entrar
           </button>
         </div>
-
       </section>
     </main>
   );

@@ -1,33 +1,30 @@
 import { useState } from "react";
+import { dispositivoService } from "../services/dispositivoService";
 
 function DetalhesDispositivo({ dispositivo, onVoltar }) {
 
   const [dispositivoAtual, setDispositivoAtual] = useState(dispositivo);
+  const [processando, setProcessando] = useState(false);
+
 
   const alternarDispositivo = async () => {
-    if (!dispositivoAtual) return;
+  if (!dispositivoAtual || processando) return;
 
-    try {
-      const resposta = await fetch(
-        `http://localhost:8080/dispositivos/${dispositivoAtual.id}/toggle`,
-        {
-          method: "PUT",
-        }
-      );
+  try {
+    setProcessando(true);
 
-      if (!resposta.ok) {
-        throw new Error("Erro ao alternar dispositivo.");
-      }
+    const dispositivoAtualizado = await dispositivoService.alternar(
+      dispositivoAtual.id
+    );
 
-      const dispositivoAtualizado = await resposta.json();
-
-      setDispositivoAtual(dispositivoAtualizado);
-
-    } catch (erro) {
-      console.error(erro);
-      alert("Não foi possível alterar o dispositivo.");
-    }
-  };
+    setDispositivoAtual(dispositivoAtualizado);
+  } catch (erro) {
+    console.error("Erro ao alternar dispositivo:", erro);
+    alert("Não foi possível alterar o dispositivo. Tente novamente.");
+  } finally {
+    setProcessando(false);
+  }
+};
 
   return (
     <main className="detalhes-page">
@@ -94,14 +91,15 @@ function DetalhesDispositivo({ dispositivo, onVoltar }) {
 
         </div>
 
-        <button
-          className="controle-button"
-          onClick={alternarDispositivo}
-          disabled={!dispositivoAtual}
-        >
-          {dispositivoAtual?.ligado
-            ? "🔴 Desligar dispositivo"
-            : "🟢 Ligar dispositivo"}
+        <button 
+         type="button" 
+         className="controle-button" 
+         onClick={alternarDispositivo} 
+         disabled={!dispositivoAtual || processando} > 
+         {processando ? "⏳ Processando..." : 
+         dispositivoAtual?.ligado ? 
+         "🔴 Desligar dispositivo" : 
+         "🟢 Ligar dispositivo"} 
         </button>
 
       </section>
