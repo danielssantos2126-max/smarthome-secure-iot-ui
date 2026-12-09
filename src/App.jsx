@@ -84,7 +84,7 @@ function App() {
         <MenuPrincipal
           onMonitoramento={() => setTela("monitoramento")}
           onHistorico={() => setTela("historico")}
-          onDetalhes={() => setTela("detalhes")}
+          onDetalhes={() => setTela("monitoramento")}
           segurancaAtiva={segurancaAtiva}
           onAlertas={() => setTela("alertas")}
           onNotificacoes={() => setTela("notificacoes")}
