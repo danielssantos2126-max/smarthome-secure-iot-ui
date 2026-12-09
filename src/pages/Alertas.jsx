@@ -69,56 +69,70 @@ function Alertas({ onVoltar }) {
         <p>Acompanhe os alertas do seu sistema de segurança.</p>
       </header>
 
-      <section className="alertas-card">
-        <h2 className="alertas-title">Alertas recentes</h2>
+    <section className="alertas-card">
+      <h2 className="alertas-title">Alertas recentes</h2>
 
-        {carregando ? (
-          <p>Carregando alertas...</p>
-        ) : erro ? (
-          <p>{erro}</p>
-        ) : alertas.length === 0 ? (
-          <div className="alerta-vazio">
-            <p>Nenhum alerta encontrado.</p>
-          </div>
-        ) : (
-          <div className="alertas-lista">
-            {alertas.map((alerta) => (
-              <article className="alerta-item" key={alerta.id}>
-                <span className="alerta-icone">🔔</span>
+      {carregando ? (
+      <p>Carregando alerta...</p>
+      ) : erro ? (
+      <p>{erro}</p>
+      ) : alertas.length === 0 ? (
+      <div className="alerta-vazio">
+       <p>Nenhum alerta encontrado.</p>
+      </div>
+      ) : (
+      (() => {
+      const alerta = alertas[0];
 
-                <div className="alerta-conteudo">
-                  <h3>{alerta.titulo}</h3>
-                  <p>{alerta.descricao}</p>
+      return (
+        <div className="alertas-lista">
+          <article className="alerta-item" key={alerta.id}>
+            <span className="alerta-icone">🔔</span>
 
-                  <span className="alerta-tipo">{alerta.tipo}</span>
+            <div className="alerta-conteudo">
+              <h3>Alerta de Demonstração</h3>
 
-                  <small>{formatarData(alerta.dataHora)}</small>
+              <p>
+                Este é um alerta demonstrativo do sistema
+                SmartHome Secure IoT, utilizado para apresentar
+                o funcionamento da tela de alertas.
+              </p>
 
-                  <div className="alerta-acoes">
-                   <span className={`alerta-status ${
-                      alerta.lido ? "lido" : "nao-lido"}`}
-                     >
-                     {alerta.lido ? "Lido" : "Não lido"}
-                    </span>
-                    <button
-                     type="button"
-                     className="alerta-botao"
-                      onClick={() => alterarLeitura(alerta.id, alerta.lido)}
-                      disabled={atualizando === alerta.id}
-                      >
-                      {atualizando === alerta.id
-                      ? "⏳ Atualizando..."
-                      : alerta.lido
-                      ? "Marcar como não lido"
-                     : "Marcar como lido"}
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+              <span className="alerta-tipo">Segurança</span>
+
+              <small>{formatarData(alerta.dataHora)}</small>
+
+              <div className="alerta-acoes">
+                <span
+                  className={`alerta-status ${
+                    alerta.lido ? "lido" : "nao-lido"
+                  }`}
+                >
+                  {alerta.lido ? "Lido" : "Não lido"}
+                </span>
+
+                <button
+                  type="button"
+                  className="alerta-botao"
+                  onClick={() =>
+                    alterarLeitura(alerta.id, alerta.lido)
+                  }
+                  disabled={atualizando === alerta.id}
+                >
+                  {atualizando === alerta.id
+                    ? "⏳ Atualizando..."
+                    : alerta.lido
+                    ? "Marcar como não lido"
+                    : "Marcar como lido"}
+                 </button>
+               </div>
+             </div>
+           </article>
+         </div>
+       );
+       })()
         )}
-      </section>
+    </section>
 
       <button
         type="button"
